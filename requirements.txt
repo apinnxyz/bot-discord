@@ -1,0 +1,4 @@
+discord.py[voice]>=2.6
+gTTS
+yt-dlp[default]
+deno

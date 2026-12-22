@@ -145,6 +145,14 @@ class Kontrol(discord.ui.View):
 
 # ---------------------------------------------------------------- voice
 
+async def masuk_voice(channel):
+    """Masuk voice dengan mic ON dan headphone ON (tidak mute, tidak deafen)."""
+    vc = await channel.connect(reconnect=True, self_mute=False, self_deaf=False)
+    # paksa ulang status setelah masuk supaya ikon mute/deafen pasti hilang
+    await channel.guild.change_voice_state(channel=channel, self_mute=False, self_deaf=False)
+    return vc
+
+
 async def pastikan_vc(guild, member):
     """Kembalikan voice client; kalau belum ada, masuk ke channel si pemanggil."""
     vc = guild.voice_client
@@ -154,7 +162,7 @@ async def pastikan_vc(guild, member):
         return None
     jaga_nonaktif.discard(guild.id)
     # reconnect=True: nyambung lagi sendiri kalau putus
-    return await member.voice.channel.connect(reconnect=True, self_deaf=True)
+    return await masuk_voice(member.voice.channel)
 
 
 async def sambung(ctx):
@@ -182,7 +190,7 @@ async def jaga_voice():
             if (isinstance(ch, discord.VoiceChannel)
                     and not ch.guild.voice_client
                     and ch.guild.id not in jaga_nonaktif):
-                await ch.connect(reconnect=True, self_deaf=True)
+                await masuk_voice(ch)
                 print(f"Masuk lagi ke voice {ch.name}")
         except Exception as e:
             print(f"Gagal masuk voice otomatis: {e}")
@@ -203,7 +211,7 @@ async def setup_hook():
 
 @bot.event
 async def on_ready():
-    print(f"Online sebagai {bot.user}")
+    print(f"Online sebagai {bot.user} (versi: mic ON, headphone ON)")
 
 
 # ---------------------------------------------------------------- musik
